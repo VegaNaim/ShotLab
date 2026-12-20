@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Night stadium pitch gradient backdrop -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="54"
+                android:endY="108"
+                android:startX="54"
+                android:startY="0"
+                android:type="linear">
+                <item
+                    android:color="#060D13"
+                    android:offset="0.0" />
+                <item
+                    android:color="#0C1C27"
+                    android:offset="0.58" />
+                <item
+                    android:color="#0E301F"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle stadium floodlight radial glow -->
+    <path android:pathData="M54,50m-44,0a44,44 0,1 1,88 0a44,44 0,1 1,-88 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="58"
+                android:centerY="46"
+                android:gradientRadius="44"
+                android:type="radial">
+                <item
+                    android:color="#2E39FF88"
+                    android:offset="0.0" />
+                <item
+                    android:color="#1238E8FF"
+                    android:offset="0.45" />
+                <item
+                    android:color="#00070D11"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle telemetry grid lines -->
+    <path
+        android:pathData="M0,36H108 M0,54H108 M0,72H108 M36,0V108 M54,0V108 M72,0V108"
+        android:strokeWidth="0.6"
+        android:strokeColor="#16A7BCC8" />
+</vector>

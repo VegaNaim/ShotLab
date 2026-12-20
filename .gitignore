@@ -1,0 +1,30 @@
+# Gradle & Build outputs
+.gradle/
+build/
+app/build/
+*/build/
+captures/
+.cxx/
+.externalNativeBuild/
+
+# Local configuration & Android Studio
+local.properties
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Compiled binaries & signing keys
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+*.jks
+*.keystore
+
+# Crash logs & temporary files
+hs_err_pid*.log
+replay_pid*.log
+*.log
+*.hprof

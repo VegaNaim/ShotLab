@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ShotLab</string>
+
+    <!-- Navigation & TopBar -->
+    <string name="nav_back">Volver</string>
+    <string name="nav_video">Video</string>
+    <string name="nav_history">Historial</string>
+    <string name="screen_video_title">Análisis de Video</string>
+    <string name="screen_history_title">Historial</string>
+
+    <!-- Outcomes -->
+    <string name="outcome_goal">¡Gol!</string>
+    <string name="outcome_over_bar">Por arriba</string>
+    <string name="outcome_short">No llegó</string>
+    <string name="outcome_hit_post">Poste</string>
+
+    <!-- Stat Cards -->
+    <string name="stat_speed_label">Velocidad</string>
+    <string name="stat_force_label">Fuerza</string>
+    <string name="stat_range_height_label">Alcance / Máx.</string>
+    <string name="unit_kmh">%.1f km/h</string>
+    <string name="unit_ms">%.1f m/s</string>
+    <string name="unit_newton">%.0f N</string>
+    <string name="unit_range_height">%.1f / %.1f m</string>
+    <string name="unit_meters">%.1f m</string>
+    <string name="unit_degrees">%.1f°</string>
+    <string name="unit_rads">%+.1f rad/s</string>
+    <string name="unit_milliseconds">%.0f ms</string>
+
+    <!-- Simulator Sliders -->
+    <string name="slider_velocity">Velocidad inicial</string>
+    <string name="slider_angle">Ángulo de tiro</string>
+    <string name="slider_magnus">Efecto Magnus (giro)</string>
+    <string name="slider_contact_time">Tiempo de contacto</string>
+    <string name="slider_goal_distance">Distancia de portería</string>
+
+    <!-- Simulator Actions -->
+    <string name="btn_simulate">Simular disparo</string>
+    <string name="btn_clear">Limpiar</string>
+    <string name="btn_clear_comparison">Quitar comparación</string>
+    <string name="btn_compare_best">Comparar récord</string>
+    <string name="ghost_comparison_active">Comparando: %1$s</string>
+    <string name="ghost_default_label">Tiro previo</string>
+    <string name="canvas_goal_label">Portería %.0f m</string>
+    <string name="canvas_axis_m">%.0fm</string>
+    <string name="shot_saved_snackbar">Disparo guardado en el historial</string>
+    <string name="video_imported_snackbar">Parámetros cargados desde video</string>
+    <string name="no_record_snackbar">Aún no hay tiros guardados para comparar</string>
+
+    <!-- Video Analysis -->
+    <string name="video_pick_button">Seleccionar video</string>
+    <string name="video_change_button">Cambiar video</string>
+    <string name="video_empty_title">Analiza tu disparo cuadro a cuadro</string>
+    <string name="video_empty_subtitle">Elige un video de tu galería para medir velocidad, ángulo y fuerza real del balón.</string>
+    <string name="video_play">Reproducir</string>
+    <string name="video_pause">Pausar</string>
+    <string name="video_prev_frame">-1 frame</string>
+    <string name="video_next_frame">+1 frame</string>
+    <string name="video_speed_1x">1x</string>
+    <string name="video_speed_half">0.5x</string>
+    <string name="video_speed_quarter">0.25x</string>
+    <string name="video_frame_time">Tiempo: %.3f s</string>
+    <string name="video_extracting_frame">Extrayendo cuadro…</string>
+
+    <string name="video_step_indicator">Paso %1$d de 3</string>
+    <string name="video_step_1_title">1. Punto de impacto</string>
+    <string name="video_step_1_desc">Pausa en el instante del golpe y toca el centro del balón.</string>
+    <string name="video_step_2_title">2. Segundo punto del balón</string>
+    <string name="video_step_2_desc">Avanza varios frames (+1 frame) y toca nuevamente el centro del balón.</string>
+    <string name="video_step_3_title">3. Escala de referencia</string>
+    <string name="video_step_3_desc">Toca 2 puntos de la referencia seleccionada (%1$s) para convertir píxeles a metros.</string>
+    <string name="video_step_done_title">Cálculo completado</string>
+    <string name="video_step_done_desc">Revisa la velocidad, ángulo y fuerza estimada o envíalos al simulador.</string>
+
+    <string name="video_ref_ball">Diámetro balón (0.22 m)</string>
+    <string name="video_ref_goal">Ancho portería (7.32 m)</string>
+    <string name="video_reset_points">Reiniciar puntos</string>
+    <string name="video_send_to_simulator">Enviar al simulador</string>
+    <string name="video_result_title">Resultados del análisis</string>
+    <string name="video_result_speed_ms">Velocidad (m/s)</string>
+    <string name="video_result_speed_kmh">Velocidad (km/h)</string>
+    <string name="video_result_angle">Ángulo</string>
+    <string name="video_result_force">Fuerza estimada</string>
+    <string name="video_error_same_time">Avanza al menos 1 frame entre el primer y segundo punto del balón.</string>
+    <string name="video_error_load">No se pudo leer el cuadro del video seleccionado.</string>
+
+    <!-- History Screen -->
+    <string name="history_empty_title">Sin disparos guardados</string>
+    <string name="history_empty_subtitle">Simula un disparo en la pantalla principal para guardar tus métricas y comparar trayectorias.</string>
+    <string name="history_record_banner">Récord máximo: %.1f km/h • %.0f N</string>
+    <string name="history_compare">Comparar en simulador</string>
+    <string name="history_delete">Eliminar</string>
+    <string name="history_angle_chip">Ángulo %.1f°</string>
+    <string name="history_range_chip">Alcance %.1f m</string>
+    <string name="history_shot_label_default">Disparo #%1$d</string>
+    <string name="history_video_tag">Video</string>
+
+    <!-- Data Analysis (Charts & Table) -->
+    <string name="nav_data_analysis">Datos y Gráficas</string>
+    <string name="screen_data_title">Datos y Gráficas</string>
+    <string name="data_tab_charts">Gráficas</string>
+    <string name="data_tab_table">Tabla</string>
+    <string name="data_source_simulator">Simulador RK4</string>
+    <string name="data_source_video_compare">Video real vs. Física</string>
+    <string name="data_legend_measured">Medido</string>
+    <string name="data_legend_projected">Proyección física</string>
+    <string name="data_empty_message">No hay datos cinemáticos disponibles.</string>
+
+    <!-- Chart modes -->
+    <string name="chart_mode_y_vs_x">y vs x</string>
+    <string name="chart_mode_x_vs_t">x vs t</string>
+    <string name="chart_mode_y_vs_t">y vs t</string>
+    <string name="chart_mode_v_vs_t">v vs t</string>
+    <string name="chart_mode_vy_vs_t">vy vs t</string>
+    <string name="chart_axis_x_m">x (m)</string>
+    <string name="chart_axis_y_m">y (m)</string>
+    <string name="chart_axis_t_s">t (s)</string>
+    <string name="chart_axis_v_ms">v (m/s)</string>
+    <string name="chart_axis_vy_ms">vy (m/s)</string>
+    <string name="chart_readout_title">Punto seleccionado (t = %.2f s)</string>
+    <string name="chart_hint_touch">Toca o arrastra sobre la gráfica para inspeccionar</string>
+
+    <!-- Table headers & sampling -->
+    <string name="table_col_t">t (s)</string>
+    <string name="table_col_x">x (m)</string>
+    <string name="table_col_y">y (m)</string>
+    <string name="table_col_vx">vx</string>
+    <string name="table_col_vy">vy</string>
+    <string name="table_col_v">v</string>
+    <string name="table_col_ay">ay</string>
+    <string name="sampling_all">Todos</string>
+    <string name="sampling_005">0.05 s</string>
+    <string name="sampling_010">0.10 s</string>
+    <string name="sampling_020">0.20 s</string>
+    <string name="btn_export_csv">Exportar CSV</string>
+    <string name="csv_share_title">Compartir datos de ShotLab (CSV)</string>
+    <string name="csv_export_error">No se pudo exportar el archivo CSV.</string>
+
+    <!-- Video Tracker Multi-point Enhancements -->
+    <string name="video_tracker_step_ball_title">1. Rastrea el balón (%1$d puntos)</string>
+    <string name="video_tracker_step_ball_desc">El 1.er toque fija el origen (0,0). Avanza con +1 frame y toca el balón en 2 a 10 cuadros.</string>
+    <string name="video_tracker_finish_points">Fijar escala de referencia</string>
+    <string name="video_tracker_origin_badge">Origen (0,0) fijado</string>
+    <string name="video_view_data_charts">Ver tabla y gráficas</string>
+    <string name="video_error_need_two_points">Marca al menos 2 cuadros distintos del balón antes de fijar la escala.</string>
+
+    <!-- About / Version Dialog -->
+    <string name="nav_about">Acerca de ShotLab</string>
+    <string name="about_version_format">Versión %1$s (Build %2$d)</string>
+    <string name="about_description">Simula trayectorias de fútbol con física RK4 (arrastre y efecto Magnus), analiza disparos cuadro a cuadro desde video y explora tablas cinemáticas y gráficas interactivas exportables a CSV.</string>
+    <string name="btn_close">Cerrar</string>
+</resources>
