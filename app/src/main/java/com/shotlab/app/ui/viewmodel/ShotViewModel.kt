@@ -1,6 +1,7 @@
 package com.shotlab.app.ui.viewmodel
 
 import android.app.Application
+import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import android.net.Uri
@@ -99,15 +100,31 @@ data class ShotUiState(
     val topRecord: ShotEntity? = null,
     @StringRes val snackbarMessageResId: Int? = null,
     val videoState: VideoAnalysisUiState = VideoAnalysisUiState(),
-    val dataState: DataAnalysisUiState = DataAnalysisUiState()
+    val dataState: DataAnalysisUiState = DataAnalysisUiState(),
+    val shouldShowOnboardingGuide: Boolean = false
 )
 
 class ShotViewModel(application: Application) : AndroidViewModel(application) {
 
+    private val prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val shotDao = ShotDatabase.getInstance(application).shotDao()
 
-    private val _uiState = MutableStateFlow(ShotUiState())
+    private val _uiState = MutableStateFlow(
+        ShotUiState(
+            shouldShowOnboardingGuide = !prefs.getBoolean(KEY_GUIDE_SEEN, false)
+        )
+    )
     val uiState: StateFlow<ShotUiState> = _uiState.asStateFlow()
+
+    fun markGuideSeen() {
+        prefs.edit().putBoolean(KEY_GUIDE_SEEN, true).apply()
+        _uiState.update { it.copy(shouldShowOnboardingGuide = false) }
+    }
+
+    private companion object {
+        const val PREFS_NAME = "shotlab_prefs"
+        const val KEY_GUIDE_SEEN = "guide_seen"
+    }
 
     private var simulationJob: Job? = null
     private var frameExtractJob: Job? = null

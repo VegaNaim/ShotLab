@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Analytics
 import androidx.compose.material.icons.rounded.Bolt
@@ -50,10 +51,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -65,7 +64,10 @@ import com.shotlab.app.physics.ShotPhysicsEngine
 import com.shotlab.app.ui.components.ResultStatCard
 import com.shotlab.app.ui.components.TrajectoryCanvas
 import com.shotlab.app.ui.theme.ShotLabTheme
+import com.shotlab.app.ui.utils.ShotLabHaptics
+import com.shotlab.app.ui.utils.rememberShotLabHaptics
 import com.shotlab.app.ui.viewmodel.ShotUiState
+import kotlin.math.roundToInt
 
 @Composable
 fun SimulatorScreen(
@@ -78,6 +80,7 @@ fun SimulatorScreen(
     onNavigateToVideo: () -> Unit,
     onNavigateToHistory: () -> Unit,
     onNavigateToDataAnalysis: () -> Unit,
+    onNavigateToGuide: () -> Unit,
     onSnackbarConsumed: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -101,7 +104,8 @@ fun SimulatorScreen(
         onClearComparisonClick = onClearComparisonClick,
         onNavigateToVideo = onNavigateToVideo,
         onNavigateToHistory = onNavigateToHistory,
-        onNavigateToDataAnalysis = onNavigateToDataAnalysis
+        onNavigateToDataAnalysis = onNavigateToDataAnalysis,
+        onNavigateToGuide = onNavigateToGuide
     )
 }
 
@@ -117,9 +121,10 @@ private fun SimulatorScreenContent(
     onClearComparisonClick: () -> Unit,
     onNavigateToVideo: () -> Unit,
     onNavigateToHistory: () -> Unit,
-    onNavigateToDataAnalysis: () -> Unit
+    onNavigateToDataAnalysis: () -> Unit,
+    onNavigateToGuide: () -> Unit
 ) {
-    val haptic = LocalHapticFeedback.current
+    val haptics = rememberShotLabHaptics()
     val screenHeightDp = LocalConfiguration.current.screenHeightDp
     val canvasHeight = (screenHeightDp * 0.37f).coerceIn(220f, 320f).dp
     val params = uiState.parameters
@@ -161,7 +166,12 @@ private fun SimulatorScreenContent(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showAboutDialog = false }) {
+                TextButton(
+                    onClick = {
+                        haptics.buttonClick()
+                        showAboutDialog = false
+                    }
+                ) {
                     Text(text = stringResource(id = R.string.btn_close))
                 }
             }
@@ -178,25 +188,56 @@ private fun SimulatorScreenContent(
                     )
                 },
                 actions = {
-                    IconButton(onClick = onNavigateToDataAnalysis) {
+                    IconButton(
+                        onClick = {
+                            haptics.buttonClick()
+                            onNavigateToDataAnalysis()
+                        }
+                    ) {
                         Icon(
                             imageVector = Icons.Rounded.Analytics,
                             contentDescription = stringResource(id = R.string.nav_data_analysis)
                         )
                     }
-                    IconButton(onClick = onNavigateToVideo) {
+                    IconButton(
+                        onClick = {
+                            haptics.buttonClick()
+                            onNavigateToVideo()
+                        }
+                    ) {
                         Icon(
                             imageVector = Icons.Rounded.Videocam,
                             contentDescription = stringResource(id = R.string.nav_video)
                         )
                     }
-                    IconButton(onClick = onNavigateToHistory) {
+                    IconButton(
+                        onClick = {
+                            haptics.buttonClick()
+                            onNavigateToHistory()
+                        }
+                    ) {
                         Icon(
                             imageVector = Icons.Rounded.History,
                             contentDescription = stringResource(id = R.string.nav_history)
                         )
                     }
-                    IconButton(onClick = { showAboutDialog = true }) {
+                    IconButton(
+                        onClick = {
+                            haptics.buttonClick()
+                            onNavigateToGuide()
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.HelpOutline,
+                            contentDescription = stringResource(id = R.string.nav_guide)
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            haptics.buttonClick()
+                            showAboutDialog = true
+                        }
+                    ) {
                         Icon(
                             imageVector = Icons.Outlined.Info,
                             contentDescription = stringResource(id = R.string.nav_about)
@@ -273,6 +314,7 @@ private fun SimulatorScreenContent(
                         valueText = stringResource(id = R.string.unit_ms, params.initialVelocityMs),
                         value = params.initialVelocityMs.toFloat(),
                         valueRange = ShotParameters.MIN_VELOCITY_MS.toFloat()..ShotParameters.MAX_VELOCITY_MS.toFloat(),
+                        haptics = haptics,
                         onValueChange = { v ->
                             onParametersChange { it.copy(initialVelocityMs = v.toDouble()) }
                         }
@@ -282,6 +324,7 @@ private fun SimulatorScreenContent(
                         valueText = stringResource(id = R.string.unit_degrees, params.launchAngleDeg),
                         value = params.launchAngleDeg.toFloat(),
                         valueRange = ShotParameters.MIN_ANGLE_DEG.toFloat()..ShotParameters.MAX_ANGLE_DEG.toFloat(),
+                        haptics = haptics,
                         onValueChange = { v ->
                             onParametersChange { it.copy(launchAngleDeg = v.toDouble()) }
                         }
@@ -291,6 +334,7 @@ private fun SimulatorScreenContent(
                         valueText = stringResource(id = R.string.unit_rads, params.spinRadPerSec),
                         value = params.spinRadPerSec.toFloat(),
                         valueRange = ShotParameters.MIN_SPIN_RAD_S.toFloat()..ShotParameters.MAX_SPIN_RAD_S.toFloat(),
+                        haptics = haptics,
                         onValueChange = { v ->
                             onParametersChange { it.copy(spinRadPerSec = v.toDouble()) }
                         }
@@ -300,6 +344,7 @@ private fun SimulatorScreenContent(
                         valueText = stringResource(id = R.string.unit_milliseconds, params.contactTimeMs),
                         value = params.contactTimeMs.toFloat(),
                         valueRange = ShotParameters.MIN_CONTACT_TIME_MS.toFloat()..ShotParameters.MAX_CONTACT_TIME_MS.toFloat(),
+                        haptics = haptics,
                         onValueChange = { v ->
                             onParametersChange { it.copy(contactTimeMs = v.toDouble()) }
                         }
@@ -309,6 +354,7 @@ private fun SimulatorScreenContent(
                         valueText = stringResource(id = R.string.unit_meters, params.goalDistanceM),
                         value = params.goalDistanceM.toFloat(),
                         valueRange = ShotParameters.MIN_GOAL_DISTANCE_M.toFloat()..ShotParameters.MAX_GOAL_DISTANCE_M.toFloat(),
+                        haptics = haptics,
                         onValueChange = { v ->
                             onParametersChange { it.copy(goalDistanceM = v.toDouble()) }
                         }
@@ -318,7 +364,7 @@ private fun SimulatorScreenContent(
 
             Button(
                 onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    haptics.confirm()
                     onSimulateClick()
                 },
                 modifier = Modifier
@@ -342,7 +388,10 @@ private fun SimulatorScreenContent(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 OutlinedButton(
-                    onClick = onResetClick,
+                    onClick = {
+                        haptics.buttonClick()
+                        onResetClick()
+                    },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(14.dp)
                 ) {
@@ -355,10 +404,13 @@ private fun SimulatorScreenContent(
                 }
 
                 FilledTonalButton(
-                    onClick = if (uiState.ghostResult != null) {
-                        onClearComparisonClick
-                    } else {
-                        onCompareTopRecordClick
+                    onClick = {
+                        haptics.buttonClick()
+                        if (uiState.ghostResult != null) {
+                            onClearComparisonClick()
+                        } else {
+                            onCompareTopRecordClick()
+                        }
                     },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(14.dp)
@@ -381,7 +433,10 @@ private fun SimulatorScreenContent(
             }
 
             FilledTonalButton(
-                onClick = onNavigateToDataAnalysis,
+                onClick = {
+                    haptics.buttonClick()
+                    onNavigateToDataAnalysis()
+                },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp)
             ) {
@@ -402,8 +457,10 @@ private fun ParameterSliderRow(
     valueText: String,
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
+    haptics: ShotLabHaptics,
     onValueChange: (Float) -> Unit
 ) {
+    var lastBucket by remember { mutableStateOf(value.roundToInt()) }
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -423,7 +480,14 @@ private fun ParameterSliderRow(
         }
         Slider(
             value = value,
-            onValueChange = onValueChange,
+            onValueChange = { next ->
+                val bucket = next.roundToInt()
+                if (bucket != lastBucket) {
+                    lastBucket = bucket
+                    haptics.sliderTick()
+                }
+                onValueChange(next)
+            },
             valueRange = valueRange,
             modifier = Modifier.fillMaxWidth()
         )
@@ -461,7 +525,8 @@ private fun SimulatorScreenPreview() {
             onClearComparisonClick = {},
             onNavigateToVideo = {},
             onNavigateToHistory = {},
-            onNavigateToDataAnalysis = {}
+            onNavigateToDataAnalysis = {},
+            onNavigateToGuide = {}
         )
     }
 }

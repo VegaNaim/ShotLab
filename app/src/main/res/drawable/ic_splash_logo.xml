@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Circular stadium emblem centered strictly inside the 66dp splash safe zone -->
+    <path android:pathData="M54,54m-31,0a31,31 0,1 1,62 0a31,31 0,1 1,-62 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="54"
+                android:endY="85"
+                android:startX="54"
+                android:startY="23"
+                android:type="linear">
+                <item
+                    android:color="#0A1720"
+                    android:offset="0.0" />
+                <item
+                    android:color="#0F2D1E"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Crisp subtle ring around emblem for light background contrast -->
+    <path
+        android:pathData="M54,54m-30.5,0a30.5,30.5 0,1 1,61 0a30.5,30.5 0,1 1,-61 0"
+        android:strokeWidth="1.2"
+        android:strokeColor="#66007A43" />
+
+    <!-- Turf baseline & goal frame -->
+    <path
+        android:pathData="M34,70 L71,70"
+        android:strokeWidth="1.8"
+        android:strokeColor="#5539FF88"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M70,70 L70,60 L73,61 L74,70"
+        android:strokeWidth="1.6"
+        android:strokeColor="#AAECF7F2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Luminous trajectory arc -->
+    <path
+        android:pathData="M33,66 Q46,38 64,45"
+        android:strokeWidth="7.0"
+        android:strokeColor="#3839FF88"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M33,66 Q46,38 64,45"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="64"
+                android:endY="45"
+                android:startX="33"
+                android:startY="66"
+                android:type="linear">
+                <item
+                    android:color="#3338E8FF"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF38E8FF"
+                    android:offset="0.45" />
+                <item
+                    android:color="#FF39FF88"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Stylized soccer ball -->
+    <path
+        android:fillColor="#3A39FF88"
+        android:pathData="M65,45m-12.5,0a12.5,12.5 0,1 1,25 0a12.5,12.5 0,1 1,-25 0" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M65,45m-9.5,0a9.5,9.5 0,1 1,19 0a9.5,9.5 0,1 1,-19 0" />
+    <path
+        android:fillColor="#0D1C26"
+        android:pathData="M65,41 L68.6,43.7 L67.2,48 L62.8,48 L61.4,43.7 Z" />
+    <path
+        android:pathData="M65,41 L65,35.8 M68.6,43.7 L73.8,41.9 M67.2,48 L70.5,52.5 M62.8,48 L59.5,52.5 M61.4,43.7 L56.2,41.9"
+        android:strokeWidth="1.1"
+        android:strokeColor="#0D1C26"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M65,45m-9.5,0a9.5,9.5 0,1 1,19 0a9.5,9.5 0,1 1,-19 0"
+        android:strokeWidth="1.0"
+        android:strokeColor="#CC39FF88" />
+</vector>

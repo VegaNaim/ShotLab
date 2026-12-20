@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import com.shotlab.app.R
 import com.shotlab.app.physics.KinematicsRow
 import com.shotlab.app.ui.theme.ShotLabTheme
+import com.shotlab.app.ui.utils.rememberShotLabHaptics
 import java.util.Locale
 import kotlin.math.abs
 
@@ -69,6 +70,7 @@ fun KinematicsChart(
 ) {
     var chartMode by remember { mutableStateOf(ChartMode.Y_VS_X) }
     val extendedColors = ShotLabTheme.extendedColors
+    val haptics = rememberShotLabHaptics()
     val textMeasurer = rememberTextMeasurer()
     val axisLabelStyle = TextStyle(
         color = extendedColors.canvasAxisText,
@@ -97,7 +99,10 @@ fun KinematicsChart(
             ChartMode.entries.forEach { mode ->
                 FilterChip(
                     selected = chartMode == mode,
-                    onClick = { chartMode = mode },
+                    onClick = {
+                        haptics.lightTap()
+                        chartMode = mode
+                    },
                     label = { Text(text = stringResource(id = mode.labelRes)) }
                 )
             }
@@ -189,6 +194,7 @@ fun KinematicsChart(
                                     }
                                 }
                                 onSelectIndex(bestIdx)
+                                haptics.confirm()
                             }
 
                             detectTapGestures { offset -> selectAtX(offset.x) }
@@ -197,6 +203,7 @@ fun KinematicsChart(
                             val leftPadPx = 44.dp.toPx()
                             val rightPadPx = 12.dp.toPx()
                             val plotW = (size.width - leftPadPx - rightPadPx).coerceAtLeast(1f)
+                            var lastDraggedIdx = -1
 
                             detectHorizontalDragGestures { change, _ ->
                                 val normalized = ((change.position.x - leftPadPx) / plotW).coerceIn(0f, 1f)
@@ -211,7 +218,11 @@ fun KinematicsChart(
                                         bestIdx = idx
                                     }
                                 }
-                                onSelectIndex(bestIdx)
+                                if (bestIdx != lastDraggedIdx) {
+                                    lastDraggedIdx = bestIdx
+                                    haptics.chartPointMove()
+                                    onSelectIndex(bestIdx)
+                                }
                             }
                         }
                 ) {

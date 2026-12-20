@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import com.shotlab.app.R
 import com.shotlab.app.data.ShotEntity
 import com.shotlab.app.ui.components.OutcomeBadge
+import com.shotlab.app.ui.utils.ShotLabHaptics
+import com.shotlab.app.ui.utils.rememberShotLabHaptics
 import java.text.DateFormat
 import java.util.Date
 
@@ -59,6 +61,7 @@ fun HistoryScreen(
     val dateFormatter = remember {
         DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
     }
+    val haptics = rememberShotLabHaptics()
 
     Scaffold(
         topBar = {
@@ -70,7 +73,12 @@ fun HistoryScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    IconButton(
+                        onClick = {
+                            haptics.buttonClick()
+                            onNavigateBack()
+                        }
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(id = R.string.nav_back)
@@ -158,6 +166,7 @@ fun HistoryScreen(
                     HistoryShotCard(
                         shot = shot,
                         formattedDate = dateFormatter.format(Date(shot.timestampMillis)),
+                        haptics = haptics,
                         onCompare = { onCompareShot(shot) },
                         onDelete = { onDeleteShot(shot.id) }
                     )
@@ -171,10 +180,12 @@ fun HistoryScreen(
 private fun HistoryShotCard(
     shot: ShotEntity,
     formattedDate: String,
+    haptics: ShotLabHaptics,
     onCompare: () -> Unit,
     onDelete: () -> Unit
 ) {
     ElevatedCard(
+        onClick = { haptics.lightTap() },
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.elevatedCardColors(
@@ -240,7 +251,10 @@ private fun HistoryShotCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 FilledTonalButton(
-                    onClick = onCompare,
+                    onClick = {
+                        haptics.buttonClick()
+                        onCompare()
+                    },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp)
                 ) {
@@ -253,7 +267,10 @@ private fun HistoryShotCard(
                     Text(text = stringResource(id = R.string.history_compare))
                 }
                 OutlinedButton(
-                    onClick = onDelete,
+                    onClick = {
+                        haptics.buttonClick()
+                        onDelete()
+                    },
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(

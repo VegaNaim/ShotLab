@@ -26,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.rounded.Analytics
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -64,11 +65,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -80,6 +79,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.shotlab.app.R
 import com.shotlab.app.ui.theme.ShotLabTheme
+import com.shotlab.app.ui.utils.rememberShotLabHaptics
 import com.shotlab.app.ui.viewmodel.ReferenceScale
 import com.shotlab.app.ui.viewmodel.VideoAnalysisStep
 import com.shotlab.app.ui.viewmodel.VideoAnalysisUiState
@@ -101,10 +101,11 @@ fun VideoAnalysisScreen(
     onProceedToScale: () -> Unit,
     onResetPoints: () -> Unit,
     onSendToSimulator: () -> Unit,
-    onOpenDataAnalysis: () -> Unit
+    onOpenDataAnalysis: () -> Unit,
+    onNavigateToGuide: () -> Unit
 ) {
     val context = LocalContext.current
-    val haptic = LocalHapticFeedback.current
+    val haptics = rememberShotLabHaptics()
     val extendedColors = ShotLabTheme.extendedColors
 
     val videoPickerLauncher = rememberLauncherForActivityResult(
@@ -168,10 +169,28 @@ fun VideoAnalysisScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    IconButton(
+                        onClick = {
+                            haptics.buttonClick()
+                            onNavigateBack()
+                        }
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(id = R.string.nav_back)
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(
+                        onClick = {
+                            haptics.buttonClick()
+                            onNavigateToGuide()
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.HelpOutline,
+                            contentDescription = stringResource(id = R.string.nav_guide)
                         )
                     }
                 },
@@ -258,7 +277,7 @@ fun VideoAnalysisScreen(
                                 .pointerInput(videoState.step, videoState.currentPositionMs) {
                                     detectTapGestures { offset ->
                                         if (size.width > 0 && size.height > 0) {
-                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            haptics.confirm()
                                             onOverlayTap(
                                                 offset.x / size.width.toFloat(),
                                                 offset.y / size.height.toFloat(),
@@ -415,6 +434,7 @@ fun VideoAnalysisScreen(
             // Pick or change video button
             Button(
                 onClick = {
+                    haptics.buttonClick()
                     videoPickerLauncher.launch(
                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
                     )
@@ -470,7 +490,10 @@ fun VideoAnalysisScreen(
                                 ).forEach { (speed, labelRes) ->
                                     FilterChip(
                                         selected = videoState.playbackSpeed == speed,
-                                        onClick = { onPlaybackSpeedChanged(speed) },
+                                        onClick = {
+                                            haptics.lightTap()
+                                            onPlaybackSpeedChanged(speed)
+                                        },
                                         label = { Text(text = stringResource(id = labelRes)) }
                                     )
                                 }
@@ -480,7 +503,10 @@ fun VideoAnalysisScreen(
                         if (videoState.durationMs > 0L) {
                             Slider(
                                 value = videoState.currentPositionMs.toFloat(),
-                                onValueChange = { onSeekFrame(it.toLong()) },
+                                onValueChange = {
+                                    haptics.sliderTick()
+                                    onSeekFrame(it.toLong())
+                                },
                                 valueRange = 0f..videoState.durationMs.toFloat(),
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -492,7 +518,10 @@ fun VideoAnalysisScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             OutlinedButton(
-                                onClick = { onStepFrame(-1) },
+                                onClick = {
+                                    haptics.buttonClick()
+                                    onStepFrame(-1)
+                                },
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
@@ -502,7 +531,10 @@ fun VideoAnalysisScreen(
                             }
 
                             Button(
-                                onClick = { onPlayingChanged(!videoState.isPlaying) },
+                                onClick = {
+                                    haptics.buttonClick()
+                                    onPlayingChanged(!videoState.isPlaying)
+                                },
                                 shape = RoundedCornerShape(12.dp)
                             ) {
                                 Icon(
@@ -518,7 +550,10 @@ fun VideoAnalysisScreen(
                             }
 
                             OutlinedButton(
-                                onClick = { onStepFrame(1) },
+                                onClick = {
+                                    haptics.buttonClick()
+                                    onStepFrame(1)
+                                },
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
@@ -558,7 +593,10 @@ fun VideoAnalysisScreen(
                                 color = MaterialTheme.colorScheme.primary
                             )
                             OutlinedButton(
-                                onClick = onResetPoints,
+                                onClick = {
+                                    haptics.buttonClick()
+                                    onResetPoints()
+                                },
                                 shape = RoundedCornerShape(12.dp)
                             ) {
                                 Icon(
@@ -603,7 +641,10 @@ fun VideoAnalysisScreen(
 
                         if (videoState.step == VideoAnalysisStep.TRACK_BALL && videoState.ballPoints.size >= 2) {
                             FilledTonalButton(
-                                onClick = onProceedToScale,
+                                onClick = {
+                                    haptics.buttonClick()
+                                    onProceedToScale()
+                                },
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
@@ -624,7 +665,10 @@ fun VideoAnalysisScreen(
                             ReferenceScale.entries.forEach { scale ->
                                 FilterChip(
                                     selected = videoState.referenceScale == scale,
-                                    onClick = { onReferenceScaleChanged(scale) },
+                                    onClick = {
+                                        haptics.lightTap()
+                                        onReferenceScaleChanged(scale)
+                                    },
                                     label = { Text(text = stringResource(id = scale.labelRes)) }
                                 )
                             }
@@ -689,7 +733,10 @@ fun VideoAnalysisScreen(
                             }
 
                             FilledTonalButton(
-                                onClick = onOpenDataAnalysis,
+                                onClick = {
+                                    haptics.buttonClick()
+                                    onOpenDataAnalysis()
+                                },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(48.dp),
@@ -704,7 +751,10 @@ fun VideoAnalysisScreen(
                             }
 
                             Button(
-                                onClick = onSendToSimulator,
+                                onClick = {
+                                    haptics.confirm()
+                                    onSendToSimulator()
+                                },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(48.dp),

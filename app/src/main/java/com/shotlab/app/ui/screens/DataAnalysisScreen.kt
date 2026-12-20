@@ -40,6 +40,7 @@ import com.shotlab.app.physics.KinematicsAnalyzer
 import com.shotlab.app.physics.SamplingInterval
 import com.shotlab.app.ui.components.KinematicsChart
 import com.shotlab.app.ui.components.KinematicsTable
+import com.shotlab.app.ui.utils.rememberShotLabHaptics
 import com.shotlab.app.ui.viewmodel.DataAnalysisUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -58,6 +59,7 @@ fun DataAnalysisScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val haptics = rememberShotLabHaptics()
 
     val sourceLabel = stringResource(
         id = if (dataState.isVideoComparison) {
@@ -77,7 +79,12 @@ fun DataAnalysisScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    IconButton(
+                        onClick = {
+                            haptics.buttonClick()
+                            onNavigateBack()
+                        }
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(id = R.string.nav_back)
@@ -114,12 +121,18 @@ fun DataAnalysisScreen(
             PrimaryTabRow(selectedTabIndex = selectedTab) {
                 Tab(
                     selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
+                    onClick = {
+                        haptics.lightTap()
+                        selectedTab = 0
+                    },
                     text = { Text(text = stringResource(id = R.string.data_tab_charts)) }
                 )
                 Tab(
                     selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
+                    onClick = {
+                        haptics.lightTap()
+                        selectedTab = 1
+                    },
                     text = { Text(text = stringResource(id = R.string.data_tab_table)) }
                 )
             }

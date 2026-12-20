@@ -4,14 +4,23 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.shotlab.app.ui.screens.DataAnalysisScreen
+import com.shotlab.app.ui.screens.GuideScreen
 import com.shotlab.app.ui.screens.HistoryScreen
 import com.shotlab.app.ui.screens.SimulatorScreen
 import com.shotlab.app.ui.screens.VideoAnalysisScreen
@@ -23,15 +32,24 @@ private object ShotLabRoutes {
     const val VIDEO_ANALYSIS = "video_analysis"
     const val HISTORY = "history"
     const val DATA_ANALYSIS = "data_analysis"
+    const val GUIDE = "guide"
 }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             ShotLabTheme {
-                ShotLabApp()
+                var visible by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) { visible = true }
+                AnimatedVisibility(
+                    visible = visible,
+                    enter = fadeIn(animationSpec = tween(durationMillis = 220))
+                ) {
+                    ShotLabApp()
+                }
             }
         }
     }
@@ -43,6 +61,14 @@ private fun ShotLabApp(
 ) {
     val navController = rememberNavController()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(uiState.shouldShowOnboardingGuide) {
+        if (uiState.shouldShowOnboardingGuide) {
+            navController.navigate(ShotLabRoutes.GUIDE) {
+                launchSingleTop = true
+            }
+        }
+    }
 
     NavHost(
         navController = navController,
@@ -62,6 +88,7 @@ private fun ShotLabApp(
                     viewModel.openSimulatorDataAnalysis()
                     navController.navigate(ShotLabRoutes.DATA_ANALYSIS)
                 },
+                onNavigateToGuide = { navController.navigate(ShotLabRoutes.GUIDE) },
                 onSnackbarConsumed = viewModel::consumeSnackbar
             )
         }
@@ -87,7 +114,8 @@ private fun ShotLabApp(
                 onOpenDataAnalysis = {
                     viewModel.openVideoDataAnalysis()
                     navController.navigate(ShotLabRoutes.DATA_ANALYSIS)
-                }
+                },
+                onNavigateToGuide = { navController.navigate(ShotLabRoutes.GUIDE) }
             )
         }
 
@@ -110,6 +138,15 @@ private fun ShotLabApp(
                 onNavigateBack = { navController.popBackStack() },
                 onSelectIndex = viewModel::selectDataPoint,
                 onSamplingIntervalChange = viewModel::setSamplingInterval
+            )
+        }
+
+        composable(ShotLabRoutes.GUIDE) {
+            GuideScreen(
+                onFinish = {
+                    viewModel.markGuideSeen()
+                    navController.popBackStack()
+                }
             )
         }
     }

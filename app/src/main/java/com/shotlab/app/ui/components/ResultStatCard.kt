@@ -24,15 +24,22 @@ import androidx.compose.ui.unit.dp
 import com.shotlab.app.R
 import com.shotlab.app.physics.GoalOutcome
 import com.shotlab.app.ui.theme.ShotLabTheme
+import com.shotlab.app.ui.utils.rememberShotLabHaptics
 
 @Composable
 fun ResultStatCard(
     label: String,
     value: String,
     icon: ImageVector,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
 ) {
+    val haptics = rememberShotLabHaptics()
     ElevatedCard(
+        onClick = {
+            haptics.lightTap()
+            onClick?.invoke()
+        },
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.elevatedCardColors(

@@ -8,8 +8,8 @@ plugins {
 }
 
 // Versionado centralizado de ShotLab (Semantic Versioning: MAJOR.MINOR.PATCH)
-val appVersionCode = 1
-val appVersionName = "1.0.0"
+val appVersionCode = 3
+val appVersionName = "1.2.0"
 
 android {
     namespace = "com.shotlab.app"
@@ -60,6 +60,7 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

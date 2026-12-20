@@ -150,4 +150,31 @@
     <string name="about_version_format">Versión %1$s (Build %2$d)</string>
     <string name="about_description">Simula trayectorias de fútbol con física RK4 (arrastre y efecto Magnus), analiza disparos cuadro a cuadro desde video y explora tablas cinemáticas y gráficas interactivas exportables a CSV.</string>
     <string name="btn_close">Cerrar</string>
+
+    <!-- Quick Guide / Onboarding -->
+    <string name="nav_guide">Guía rápida</string>
+    <string name="guide_title">Guía rápida</string>
+    <string name="guide_step_badge">Paso %1$d de 4</string>
+    <string name="guide_step1_title">Simulador de disparos</string>
+    <string name="guide_step1_body">Ajusta velocidad inicial, ángulo, efecto Magnus (giro), tiempo de contacto y distancia de portería. Presiona \"Simular disparo\" para animar el balón y ver el resultado: ¡Gol!, Por arriba, No llegó o Poste.</string>
+    <string name="guide_step2_title">Análisis por Video</string>
+    <string name="guide_step2_body">Carga un video de tu galería, usa cámara lenta o los botones -1 / +1 frame y toca el balón. El primer toque fija el origen (0,0); agrega varios cuadros y calibra la escala usando el diámetro del balón (0.22 m) o el ancho de la portería (7.32 m).</string>
+    <string name="guide_step3_title">Datos y Gráficas (estilo Tracker)</string>
+    <string name="guide_step3_body">Explora las gráficas interactivas (y vs x, x vs t, y vs t, v vs t, vy vs t) y la tabla cinemática. Al tocar un punto en la gráfica o una fila en la tabla ambos se sincronizan. Usa \"Exportar CSV\" para abrir los datos en Excel o Google Sheets.</string>
+    <string name="guide_step4_title">Historial y Récords</string>
+    <string name="guide_step4_body">Cada disparo simulado se guarda localmente en tu dispositivo con su velocidad, fuerza y resultado. Desde el Historial puedes consultar tu récord y cargar cualquier tiro previo como línea fantasma en el simulador.</string>
+
+    <string name="guide_formulas_title">Fórmulas utilizadas</string>
+    <string name="guide_formula_impulse_title">Impulso-momento (Fuerza promedio)</string>
+    <string name="guide_formula_impulse_desc">F = m · v₀ / Δt — Relaciona la masa del balón (0.43 kg), su velocidad de salida y el tiempo de contacto con el pie (8–20 ms).</string>
+    <string name="guide_formula_drag_title">Arrastre aerodinámico</string>
+    <string name="guide_formula_drag_desc">F_d = ½ · ρ · C_d · A · v² — Frena el balón en sentido opuesto a su velocidad y crece con el cuadrado de la rapidez.</string>
+    <string name="guide_formula_magnus_title">Efecto Magnus (giro)</string>
+    <string name="guide_formula_magnus_desc">F_M = ½ · ρ · C_L · A · v² — Actúa perpendicular a la velocidad: el giro hacia atrás (positivo) eleva el balón y el topspin (negativo) lo hace caer más rápido.</string>
+    <string name="guide_formula_rk4_title">Integración numérica RK4</string>
+    <string name="guide_formula_rk4_desc">Runge-Kutta de 4.º orden con paso dt = 0.005 s para calcular posición y velocidad con alta precisión en cada instante del vuelo.</string>
+
+    <string name="guide_btn_next">Siguiente</string>
+    <string name="guide_btn_skip">Entendido</string>
+    <string name="guide_btn_start">Empezar</string>
 </resources>

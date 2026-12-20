@@ -40,6 +40,7 @@ import com.shotlab.app.R
 import com.shotlab.app.physics.KinematicsRow
 import com.shotlab.app.physics.SamplingInterval
 import com.shotlab.app.ui.theme.ShotLabTheme
+import com.shotlab.app.ui.utils.rememberShotLabHaptics
 import java.util.Locale
 
 private val ColumnWidth = 74.dp
@@ -55,6 +56,7 @@ fun KinematicsTable(
     modifier: Modifier = Modifier
 ) {
     val extendedColors = ShotLabTheme.extendedColors
+    val haptics = rememberShotLabHaptics()
     val horizontalScrollState = rememberScrollState()
     val listState = rememberLazyListState()
 
@@ -84,13 +86,19 @@ fun KinematicsTable(
             ).forEach { (interval, labelRes) ->
                 FilterChip(
                     selected = samplingInterval == interval,
-                    onClick = { onSamplingIntervalChange(interval) },
+                    onClick = {
+                        haptics.lightTap()
+                        onSamplingIntervalChange(interval)
+                    },
                     label = { Text(text = stringResource(id = labelRes)) }
                 )
             }
 
             FilledTonalButton(
-                onClick = onExportCsv,
+                onClick = {
+                    haptics.confirm()
+                    onExportCsv()
+                },
                 enabled = rows.isNotEmpty(),
                 shape = RoundedCornerShape(12.dp)
             ) {
@@ -163,7 +171,10 @@ fun KinematicsTable(
                             Row(
                                 modifier = Modifier
                                     .background(bgColor)
-                                    .clickable { onSelectIndex(index) }
+                                    .clickable {
+                                        haptics.lightTap()
+                                        onSelectIndex(index)
+                                    }
                                     .padding(vertical = 9.dp, horizontal = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
