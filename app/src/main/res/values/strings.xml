@@ -17,7 +17,7 @@
 
     <!-- Stat Cards -->
     <string name="stat_speed_label">Velocidad</string>
-    <string name="stat_force_label">Fuerza</string>
+    <string name="stat_force_label">Potencia</string>
     <string name="stat_range_height_label">Alcance / Máx.</string>
     <string name="unit_kmh">%.1f km/h</string>
     <string name="unit_ms">%.1f m/s</string>
@@ -31,8 +31,8 @@
     <!-- Simulator Sliders -->
     <string name="slider_velocity">Velocidad inicial</string>
     <string name="slider_angle">Ángulo de tiro</string>
-    <string name="slider_magnus">Efecto Magnus (giro)</string>
-    <string name="slider_contact_time">Tiempo de contacto</string>
+    <string name="slider_magnus">Efecto</string>
+    <string name="slider_contact_time">Qué tan seco le pegas</string>
     <string name="slider_goal_distance">Distancia de portería</string>
 
     <!-- Simulator Actions -->
@@ -81,7 +81,7 @@
     <string name="video_result_speed_ms">Velocidad (m/s)</string>
     <string name="video_result_speed_kmh">Velocidad (km/h)</string>
     <string name="video_result_angle">Ángulo</string>
-    <string name="video_result_force">Fuerza estimada</string>
+    <string name="video_result_force">Potencia</string>
     <string name="video_error_same_time">Avanza al menos 1 frame entre el primer y segundo punto del balón.</string>
     <string name="video_error_load">No se pudo leer el cuadro del video seleccionado.</string>
 
@@ -177,4 +177,51 @@
     <string name="guide_btn_next">Siguiente</string>
     <string name="guide_btn_skip">Entendido</string>
     <string name="guide_btn_start">Empezar</string>
+
+    <!-- Home Screen -->
+    <string name="home_tagline">Mide la velocidad y potencia real de tu disparo</string>
+    <string name="home_cta_measure">Medir mi tiro</string>
+    <string name="home_personal_record">Tu récord: %.0f km/h</string>
+    <string name="home_nav_simulator">Simulador</string>
+    <string name="home_nav_history">Historial</string>
+    <string name="home_nav_guide">Guía</string>
+
+    <!-- Video Wizard (3 steps) -->
+    <string name="wizard_step_badge">Paso %1$d de 3</string>
+    <string name="wizard_step1_title">Graba o elige tu video</string>
+    <string name="wizard_step1_record">Grabar tiro</string>
+    <string name="wizard_step1_gallery">Elegir de galería</string>
+    <string name="wizard_tips_title">Para una medición exacta:</string>
+    <string name="wizard_tip_steady">Celular fijo (sin moverlo al patear)</string>
+    <string name="wizard_tip_side">Graba de costado para ver el vuelo completo</string>
+    <string name="wizard_tip_slowmo">Usa cámara lenta (120 o 240 fps si puedes)</string>
+    <string name="wizard_step2_title">Medir el tamaño del balón o portería</string>
+    <string name="wizard_step2_desc">Toca 2 extremos del objeto elegido para que ShotLab sepa la distancia real.</string>
+    <string name="wizard_cal_ball">Toca el balón (0.22 m)</string>
+    <string name="wizard_cal_goal">Toca los postes (7.32 m)</string>
+    <string name="wizard_step3_title">Marca el balón (%1$d de %2$d cuadros)</string>
+    <string name="wizard_step3_desc">Pausa justo al golpear y toca el centro del balón. Avanzaremos 1 cuadro automáticamente tras cada toque.</string>
+    <string name="wizard_ready_banner">¡Listo, ya tengo suficiente!</string>
+    <string name="wizard_btn_prev_step">Paso anterior</string>
+    <string name="wizard_btn_next_step">Continuar</string>
+    <string name="wizard_camera_error">No se pudo abrir la cámara para grabar.</string>
+
+    <!-- Result Summary Card & Share Story -->
+    <string name="result_hero_kmh">%.0f</string>
+    <string name="result_unit_kmh_label">km/h</string>
+    <string name="result_new_record">¡Nuevo récord!</string>
+    <string name="result_btn_measure_another">Medir otro tiro</string>
+    <string name="result_btn_share">Compartir resultado</string>
+    <string name="result_btn_save_simulator">Guardar / Ver en simulador</string>
+    <string name="result_btn_advanced_data">Ver datos detallados (Avanzado)</string>
+    <string name="share_card_footer">Medido con ShotLab</string>
+    <string name="share_card_chooser">Compartir resultado de ShotLab</string>
+    <string name="share_card_error">No se pudo generar la imagen para compartir.</string>
+
+    <!-- Simulator Presets & Fine Tuning -->
+    <string name="preset_free_kick">Tiro libre</string>
+    <string name="preset_penalty">Penal</string>
+    <string name="preset_power_shot">Cañonazo</string>
+    <string name="preset_long_range">Media distancia</string>
+    <string name="simulator_fine_tune_title">Ajuste fino</string>
 </resources>

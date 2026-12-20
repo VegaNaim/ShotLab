@@ -22,12 +22,14 @@ import androidx.navigation.compose.rememberNavController
 import com.shotlab.app.ui.screens.DataAnalysisScreen
 import com.shotlab.app.ui.screens.GuideScreen
 import com.shotlab.app.ui.screens.HistoryScreen
+import com.shotlab.app.ui.screens.HomeScreen
 import com.shotlab.app.ui.screens.SimulatorScreen
 import com.shotlab.app.ui.screens.VideoAnalysisScreen
 import com.shotlab.app.ui.theme.ShotLabTheme
 import com.shotlab.app.ui.viewmodel.ShotViewModel
 
 private object ShotLabRoutes {
+    const val HOME = "home"
     const val SIMULATOR = "simulator"
     const val VIDEO_ANALYSIS = "video_analysis"
     const val HISTORY = "history"
@@ -72,17 +74,35 @@ private fun ShotLabApp(
 
     NavHost(
         navController = navController,
-        startDestination = ShotLabRoutes.SIMULATOR
+        startDestination = ShotLabRoutes.HOME
     ) {
+        composable(ShotLabRoutes.HOME) {
+            HomeScreen(
+                personalRecordKmh = uiState.topRecord?.speedKmh,
+                onMeasureShotClick = {
+                    viewModel.startNewVideoMeasurement()
+                    navController.navigate(ShotLabRoutes.VIDEO_ANALYSIS)
+                },
+                onOpenSimulatorClick = { navController.navigate(ShotLabRoutes.SIMULATOR) },
+                onOpenHistoryClick = { navController.navigate(ShotLabRoutes.HISTORY) },
+                onOpenGuideClick = { navController.navigate(ShotLabRoutes.GUIDE) }
+            )
+        }
+
         composable(ShotLabRoutes.SIMULATOR) {
             SimulatorScreen(
                 uiState = uiState,
+                onNavigateBack = { navController.popBackStack() },
                 onParametersChange = viewModel::updateParameters,
+                onPresetSelected = viewModel::applyPreset,
                 onSimulateClick = { viewModel.simulateAndSave() },
                 onResetClick = viewModel::resetSimulator,
                 onCompareTopRecordClick = viewModel::compareWithTopRecord,
                 onClearComparisonClick = viewModel::clearComparison,
-                onNavigateToVideo = { navController.navigate(ShotLabRoutes.VIDEO_ANALYSIS) },
+                onNavigateToVideo = {
+                    viewModel.startNewVideoMeasurement()
+                    navController.navigate(ShotLabRoutes.VIDEO_ANALYSIS)
+                },
                 onNavigateToHistory = { navController.navigate(ShotLabRoutes.HISTORY) },
                 onNavigateToDataAnalysis = {
                     viewModel.openSimulatorDataAnalysis()
@@ -105,11 +125,16 @@ private fun ShotLabApp(
                 onSeekFrame = viewModel::seekAndExtractFrame,
                 onReferenceScaleChanged = viewModel::setReferenceScale,
                 onOverlayTap = viewModel::onVideoOverlayTap,
-                onProceedToScale = viewModel::proceedToReferenceScale,
-                onResetPoints = viewModel::resetVideoPoints,
+                onPreviousStep = viewModel::goToPreviousWizardStep,
+                onProceedToTrack = viewModel::proceedToTrackBallStep,
+                onFinishTracking = viewModel::finishTrackingAndShowResult,
+                onResetStepPoints = viewModel::resetCurrentStepPoints,
+                onMeasureAnother = viewModel::startNewVideoMeasurement,
                 onSendToSimulator = {
                     viewModel.applyVideoEstimateToSimulator()
-                    navController.popBackStack()
+                    navController.navigate(ShotLabRoutes.SIMULATOR) {
+                        launchSingleTop = true
+                    }
                 },
                 onOpenDataAnalysis = {
                     viewModel.openVideoDataAnalysis()
@@ -126,7 +151,9 @@ private fun ShotLabApp(
                 onNavigateBack = { navController.popBackStack() },
                 onCompareShot = { shot ->
                     viewModel.loadGhostFromEntity(shot)
-                    navController.popBackStack()
+                    navController.navigate(ShotLabRoutes.SIMULATOR) {
+                        launchSingleTop = true
+                    }
                 },
                 onDeleteShot = viewModel::deleteShot
             )

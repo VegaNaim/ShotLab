@@ -2,6 +2,15 @@
 
 Todos los cambios notables en **ShotLab** se documentarán en este archivo siguiendo [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-20
+
+### Agregado y Mejorado (Rediseño UX)
+- **Nueva pantalla de inicio minimalista (`HomeScreen`)**: Ruta principal enfocada con el logo de ShotLab, botón protagonista **"Medir mi tiro"**, récord personal discreto y accesos secundarios compactos a **Simulador**, **Historial** y **Guía**.
+- **Asistente paso a paso para video (`VideoAnalysisScreen`)**: Wizard guiado en 3 pasos (*Paso 1*: grabar o elegir video con mini-guía visual de grabación; *Paso 2*: calibrar tocando balón `0.22 m` o postes `7.32 m`; *Paso 3*: marcar el balón con **auto-avance de +1 frame** tras cada toque, banner **"¡Listo, ya tengo suficiente!"** a los 5 puntos y salto automático al resultado a los 8 puntos).
+- **Tarjeta de resultado de alto impacto (`ResultSummaryCard`)**: Velocidad protagonista gigante (`km/h`), Potencia y Ángulo debajo, badge animado **"¡Nuevo récord!"** con confirmación háptica y botón discreto **"Ver datos detallados (Avanzado)"** para abrir gráficas/tabla/CSV.
+- **Tarjeta de historia para compartir (`ShareCardGenerator`)**: Generación nativa en `Bitmap` + `Canvas` (`1080×1920` PNG) con fondo nocturno, logo, velocidad gigante, métricas y estela luminosa, compartible mediante `FileProvider`.
+- **Presets de un toque y lenguaje de cancha (`SimulatorScreen`)**: Chips rápidos (**Tiro libre**, **Penal**, **Cañonazo**, **Media distancia**), sliders agrupados en sección colapsable **"Ajuste fino"** y terminología intuitiva (*Potencia*, *Efecto*, *Qué tan seco le pegas*).
+
 ## [1.2.0] - 2026-12-20
 
 ### Agregado

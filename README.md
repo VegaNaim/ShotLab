@@ -17,16 +17,18 @@ Permite:
 
 ## 2. Características principales
 
+- **Pantalla de inicio minimalista (`HomeScreen`)**:
+  - Enfocada en un botón protagonista **"Medir mi tiro"** que abre directamente el asistente de video, con el récord personal actual debajo y accesos secundarios compactos a **Simulador**, **Historial** y **Guía**.
+- **Asistente de Video en 3 pasos (`VideoAnalysisScreen`)**:
+  - *Paso 1*: Elegir video de galería (`PickVisualMedia`) o grabar directo con cámara, acompañado de una mini-guía visual (celular fijo, de costado y cámara lenta 120/240 fps).
+  - *Paso 2*: Calibrar con lenguaje simple (*Toca el balón 0.22 m* o *Toca los postes 7.32 m*).
+  - *Paso 3*: Reproducción en cámara lenta (`1x`, `0.5x`, `0.25x`) con **Media3 (ExoPlayer)**, extracción exacta con `MediaMetadataRetriever` y **auto-avance de +1 frame** tras cada toque en el balón, con límite inteligente (banner *"¡Listo, ya tengo suficiente!"* a los 5 puntos y salto automático a los 8).
+  - **Tarjeta de resultado protagonista** con velocidad gigante (`km/h`), Potencia (N), Ángulo (°), badge animado *"¡Nuevo récord!"* y **tarjeta vertical `1080×1920` PNG** (`ShareCardGenerator`) lista para historias vía `FileProvider`.
 - **Simulador físico RK4 (`SimulatorScreen`)**:
   - Integración Runge-Kutta de 4.º orden (`dt = 0.005 s`) en Kotlin puro.
+  - **Presets de un toque** (*Tiro libre*, *Penal*, *Cañonazo*, *Media distancia*) y sección desplegable **"Ajuste fino"** con lenguaje de cancha (*Potencia*, *Efecto*, *Qué tan seco le pegas*).
   - Visualización animada en `TrajectoryCanvas` con cuadrícula 2D, césped, portería reglamentaria (`2.44 m`), estela luminosa, línea fantasma de comparación y badge de resultado (*¡Gol!*, *Por arriba*, *No llegó*, *Poste*).
-  - 5 controles deslizantes de Material 3 y tarjetas de métricas en vivo (Velocidad km/h, Fuerza N y Alcance / Altura máx. m).
-- **Análisis por Video estilo Tracker (`VideoAnalysisScreen`)**:
-  - Selección de video con `ActivityResultContracts.PickVisualMedia`.
-  - Reproducción fluida en cámara lenta (`1x`, `0.5x`, `0.25x`) con **Media3 (ExoPlayer)**.
-  - Extracción exacta de cuadros con `MediaMetadataRetriever` en `Dispatchers.IO` (`-1 frame`, `+1 frame` y slider de precisión).
-  - Origen `(0, 0)` automático en el primer toque del balón, rastreo multipunto cuadro a cuadro y calibración rápida con el diámetro del balón (`0.22 m`) o el ancho de la portería (`7.32 m`).
-- **Tablas y Gráficas interactivas (`DataAnalysisScreen`)**:
+- **Tablas y Gráficas interactivas (`DataAnalysisScreen`, accesible bajo "Ver datos detallados")**:
   - 5 gráficas nativas en Compose `Canvas`: `y vs x`, `x vs t`, `y vs t`, `v vs t` y `vy vs t`, con comparación superpuesta entre la curva real medida en video y la proyección física RK4.
   - Tabla cinemática con encabezado fijo, columnas alineadas en fuente monoespaciada (`t`, `x`, `y`, `vx`, `vy`, `v`, `ay`), intervalos de muestreo (`0.05 s`, `0.10 s`, `0.20 s`, `Todos`), selección sincronizada con las gráficas y exportación a `.csv` mediante `FileProvider`.
 - **Historial y Récords locales (`HistoryScreen`)**:
@@ -115,6 +117,7 @@ ShotLab/
 │       │   │       │   ├── DataAnalysisScreen.kt
 │       │   │       │   ├── GuideScreen.kt
 │       │   │       │   ├── HistoryScreen.kt
+│       │   │       │   ├── HomeScreen.kt
 │       │   │       │   ├── SimulatorScreen.kt
 │       │   │       │   └── VideoAnalysisScreen.kt
 │       │   │       ├── theme/
@@ -122,7 +125,8 @@ ShotLab/
 │       │   │       │   ├── Theme.kt
 │       │   │       │   └── Type.kt
 │       │   │       ├── utils/
-│       │   │       │   └── Haptics.kt
+│       │   │       │   ├── Haptics.kt
+│       │   │       │   └── ShareCardGenerator.kt
 │       │   │       └── viewmodel/
 │       │   │           └── ShotViewModel.kt
 │       │   └── res/
@@ -161,12 +165,12 @@ Para ejecutar las pruebas unitarias del motor físico y cinemática:
 ```
 El APK generado con versión automática se guarda en:
 ```text
-app\build\outputs\apk\debug\ShotLab-v1.2.0-debug.apk
+app\build\outputs\apk\debug\ShotLab-v1.3.0-debug.apk
 ```
 
 ---
 
 ## 7. Versionado y novedades
 
-- **Versión actual**: `versionName = "1.2.0"` (`versionCode = 3`), configurada en `app/build.gradle.kts` (`appVersionCode` y `appVersionName`).
+- **Versión actual**: `versionName = "1.3.0"` (`versionCode = 4`), configurada en `app/build.gradle.kts` (`appVersionCode` y `appVersionName`).
 - El historial detallado de cambios por versión se mantiene en [CHANGELOG.md](CHANGELOG.md).

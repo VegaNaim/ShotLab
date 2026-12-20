@@ -32,15 +32,15 @@ import kotlin.math.hypot
 import kotlin.math.roundToLong
 
 enum class ReferenceScale(val lengthMeters: Double, @StringRes val labelRes: Int) {
-    BALL_DIAMETER(0.22, R.string.video_ref_ball),
-    GOAL_WIDTH(7.32, R.string.video_ref_goal)
+    BALL_DIAMETER(0.22, R.string.wizard_cal_ball),
+    GOAL_WIDTH(7.32, R.string.wizard_cal_goal)
 }
 
-enum class VideoAnalysisStep(val stepNumber: Int) {
-    TRACK_BALL(1),
-    MARK_REF_FIRST(2),
-    MARK_REF_SECOND(3),
-    COMPLETED(3)
+enum class VideoWizardStep(val stepNumber: Int) {
+    STEP_1_PICK_VIDEO(1),
+    STEP_2_CALIBRATE(2),
+    STEP_3_TRACK_BALL(3),
+    RESULT(3)
 }
 
 data class OverlayPoint(
@@ -58,7 +58,8 @@ data class VideoShotEstimate(
     val velocityMs: Double,
     val speedKmh: Double,
     val angleDeg: Double,
-    val estimatedForceN: Double
+    val estimatedForceN: Double,
+    val isNewRecord: Boolean
 )
 
 data class VideoAnalysisUiState(
@@ -71,7 +72,7 @@ data class VideoAnalysisUiState(
     val extractedFrame: Bitmap? = null,
     val isExtractingFrame: Boolean = false,
     val referenceScale: ReferenceScale = ReferenceScale.BALL_DIAMETER,
-    val step: VideoAnalysisStep = VideoAnalysisStep.TRACK_BALL,
+    val step: VideoWizardStep = VideoWizardStep.STEP_1_PICK_VIDEO,
     val ballPoints: List<OverlayPoint> = emptyList(),
     val refPoint1: OverlayPoint? = null,
     val refPoint2: OverlayPoint? = null,
@@ -79,7 +80,12 @@ data class VideoAnalysisUiState(
     val measuredRows: List<KinematicsRow> = emptyList(),
     val projectedResult: ShotResult? = null,
     @StringRes val errorMessageResId: Int? = null
-)
+) {
+    companion object {
+        const val RECOMMENDED_MIN_POINTS = 5
+        const val AUTO_FINISH_POINTS = 8
+    }
+}
 
 data class DataAnalysisUiState(
     val rawRows: List<KinematicsRow> = emptyList(),
@@ -116,21 +122,16 @@ class ShotViewModel(application: Application) : AndroidViewModel(application) {
     )
     val uiState: StateFlow<ShotUiState> = _uiState.asStateFlow()
 
-    fun markGuideSeen() {
-        prefs.edit().putBoolean(KEY_GUIDE_SEEN, true).apply()
-        _uiState.update { it.copy(shouldShowOnboardingGuide = false) }
-    }
-
-    private companion object {
-        const val PREFS_NAME = "shotlab_prefs"
-        const val KEY_GUIDE_SEEN = "guide_seen"
-    }
-
     private var simulationJob: Job? = null
     private var frameExtractJob: Job? = null
 
     init {
         observeDatabase()
+    }
+
+    fun markGuideSeen() {
+        prefs.edit().putBoolean(KEY_GUIDE_SEEN, true).apply()
+        _uiState.update { it.copy(shouldShowOnboardingGuide = false) }
     }
 
     private fun observeDatabase() {
@@ -150,6 +151,11 @@ class ShotViewModel(application: Application) : AndroidViewModel(application) {
         val updatedParams = transform(_uiState.value.parameters)
         _uiState.update { it.copy(parameters = updatedParams) }
         recomputeSimulation(updatedParams, triggerAnimation = false, saveToHistory = false)
+    }
+
+    fun applyPreset(params: ShotParameters) {
+        _uiState.update { it.copy(parameters = params) }
+        recomputeSimulation(params, triggerAnimation = true, saveToHistory = false)
     }
 
     fun simulateAndSave(label: String? = null) {
@@ -311,7 +317,12 @@ class ShotViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // --- Video Analysis (Tracker-style multi-point) ---
+    // --- Video Analysis Wizard (3 steps + auto-advance + Result) ---
+
+    fun startNewVideoMeasurement() {
+        frameExtractJob?.cancel()
+        _uiState.update { it.copy(videoState = VideoAnalysisUiState()) }
+    }
 
     fun onVideoSelected(uri: Uri) {
         frameExtractJob?.cancel()
@@ -319,6 +330,7 @@ class ShotViewModel(application: Application) : AndroidViewModel(application) {
             state.copy(
                 videoState = VideoAnalysisUiState(
                     videoUri = uri,
+                    step = VideoWizardStep.STEP_2_CALIBRATE,
                     isExtractingFrame = true
                 )
             )
@@ -443,11 +455,76 @@ class ShotViewModel(application: Application) : AndroidViewModel(application) {
     fun setReferenceScale(scale: ReferenceScale) {
         _uiState.update { state ->
             val updated = state.videoState.copy(referenceScale = scale)
-            state.copy(videoState = computeEstimateAndProjection(updated))
+            state.copy(
+                videoState = if (updated.step == VideoWizardStep.RESULT) {
+                    computeEstimateAndProjection(updated)
+                } else {
+                    updated
+                }
+            )
         }
     }
 
-    fun proceedToReferenceScale() {
+    fun goToPreviousWizardStep() {
+        _uiState.update { state ->
+            val v = state.videoState
+            val next = when (v.step) {
+                VideoWizardStep.STEP_1_PICK_VIDEO -> v
+                VideoWizardStep.STEP_2_CALIBRATE -> v.copy(
+                    step = VideoWizardStep.STEP_1_PICK_VIDEO,
+                    errorMessageResId = null
+                )
+                VideoWizardStep.STEP_3_TRACK_BALL -> v.copy(
+                    step = VideoWizardStep.STEP_2_CALIBRATE,
+                    ballPoints = emptyList(),
+                    errorMessageResId = null
+                )
+                VideoWizardStep.RESULT -> v.copy(
+                    step = VideoWizardStep.STEP_3_TRACK_BALL,
+                    errorMessageResId = null
+                )
+            }
+            state.copy(videoState = next)
+        }
+    }
+
+    fun proceedToTrackBallStep() {
+        val v = _uiState.value.videoState
+        if (v.refPoint1 == null || v.refPoint2 == null) return
+        _uiState.update { state ->
+            state.copy(
+                videoState = state.videoState.copy(
+                    step = VideoWizardStep.STEP_3_TRACK_BALL,
+                    ballPoints = emptyList(),
+                    errorMessageResId = null
+                )
+            )
+        }
+    }
+
+    fun resetCurrentStepPoints() {
+        _uiState.update { state ->
+            val v = state.videoState
+            val next = when (v.step) {
+                VideoWizardStep.STEP_2_CALIBRATE -> v.copy(
+                    refPoint1 = null,
+                    refPoint2 = null,
+                    errorMessageResId = null
+                )
+                VideoWizardStep.STEP_3_TRACK_BALL -> v.copy(
+                    ballPoints = emptyList(),
+                    estimate = null,
+                    measuredRows = emptyList(),
+                    projectedResult = null,
+                    errorMessageResId = null
+                )
+                else -> v
+            }
+            state.copy(videoState = next)
+        }
+    }
+
+    fun finishTrackingAndShowResult() {
         val current = _uiState.value.videoState
         if (current.ballPoints.size < 2) {
             _uiState.update { state ->
@@ -459,31 +536,10 @@ class ShotViewModel(application: Application) : AndroidViewModel(application) {
             }
             return
         }
-        _uiState.update { state ->
-            state.copy(
-                videoState = state.videoState.copy(
-                    step = VideoAnalysisStep.MARK_REF_FIRST,
-                    errorMessageResId = null
-                )
-            )
-        }
-    }
-
-    fun resetVideoPoints() {
-        _uiState.update { state ->
-            state.copy(
-                videoState = state.videoState.copy(
-                    step = VideoAnalysisStep.TRACK_BALL,
-                    ballPoints = emptyList(),
-                    refPoint1 = null,
-                    refPoint2 = null,
-                    estimate = null,
-                    measuredRows = emptyList(),
-                    projectedResult = null,
-                    errorMessageResId = null
-                )
-            )
-        }
+        val computed = computeEstimateAndProjection(
+            current.copy(step = VideoWizardStep.RESULT, isPlaying = false)
+        )
+        _uiState.update { it.copy(videoState = computed) }
     }
 
     fun onVideoOverlayTap(
@@ -503,38 +559,66 @@ class ShotViewModel(application: Application) : AndroidViewModel(application) {
             timestampMs = current.currentPositionMs
         )
 
-        val nextVideoState = when (current.step) {
-            VideoAnalysisStep.TRACK_BALL -> {
-                val lastPoint = current.ballPoints.lastOrNull()
-                if (lastPoint != null && abs(tappedPoint.timestampMs - lastPoint.timestampMs) < 5L) {
-                    current.copy(errorMessageResId = R.string.video_error_same_time)
-                } else {
-                    current.copy(
-                        ballPoints = current.ballPoints + tappedPoint,
+        when (current.step) {
+            VideoWizardStep.STEP_2_CALIBRATE -> {
+                val updated = when {
+                    current.refPoint1 == null -> current.copy(
+                        refPoint1 = tappedPoint,
+                        errorMessageResId = null
+                    )
+                    current.refPoint2 == null -> current.copy(
+                        refPoint2 = tappedPoint,
+                        errorMessageResId = null
+                    )
+                    else -> current.copy(
+                        refPoint1 = tappedPoint,
+                        refPoint2 = null,
                         errorMessageResId = null
                     )
                 }
+                _uiState.update { it.copy(videoState = updated) }
             }
 
-            VideoAnalysisStep.MARK_REF_FIRST -> current.copy(
-                refPoint1 = tappedPoint,
-                step = VideoAnalysisStep.MARK_REF_SECOND,
-                errorMessageResId = null
-            )
+            VideoWizardStep.STEP_3_TRACK_BALL -> {
+                val lastPoint = current.ballPoints.lastOrNull()
+                if (lastPoint != null && abs(tappedPoint.timestampMs - lastPoint.timestampMs) < 5L) {
+                    _uiState.update { state ->
+                        state.copy(
+                            videoState = state.videoState.copy(
+                                errorMessageResId = R.string.video_error_same_time
+                            )
+                        )
+                    }
+                    return
+                }
 
-            VideoAnalysisStep.MARK_REF_SECOND -> {
-                val updated = current.copy(
-                    refPoint2 = tappedPoint,
-                    step = VideoAnalysisStep.COMPLETED,
-                    errorMessageResId = null
-                )
-                computeEstimateAndProjection(updated)
+                val updatedPoints = current.ballPoints + tappedPoint
+                if (updatedPoints.size >= VideoAnalysisUiState.AUTO_FINISH_POINTS) {
+                    val computed = computeEstimateAndProjection(
+                        current.copy(
+                            ballPoints = updatedPoints,
+                            step = VideoWizardStep.RESULT,
+                            isPlaying = false,
+                            errorMessageResId = null
+                        )
+                    )
+                    _uiState.update { it.copy(videoState = computed) }
+                } else {
+                    _uiState.update { state ->
+                        state.copy(
+                            videoState = state.videoState.copy(
+                                ballPoints = updatedPoints,
+                                errorMessageResId = null
+                            )
+                        )
+                    }
+                    // Auto-advance +1 frame after every ball tap!
+                    stepFrame(1)
+                }
             }
 
-            VideoAnalysisStep.COMPLETED -> current
+            else -> Unit
         }
-
-        _uiState.update { it.copy(videoState = nextVideoState) }
     }
 
     private fun computeEstimateAndProjection(videoState: VideoAnalysisUiState): VideoAnalysisUiState {
@@ -574,6 +658,9 @@ class ShotViewModel(application: Application) : AndroidViewModel(application) {
         val contactTimeS = ShotParameters.DEFAULT_CONTACT_TIME_MS / 1000.0
         val estimatedForceN = (ShotParameters.BALL_MASS_KG * velocityMs) / contactTimeS
 
+        val previousBestKmh = _uiState.value.topRecord?.speedKmh ?: 0.0
+        val isNewRecord = speedKmh > previousBestKmh
+
         val measuredRows = KinematicsAnalyzer.fromMeasuredPositions(measuredPositions)
         val projectedParams = _uiState.value.parameters.copy(
             initialVelocityMs = velocityMs,
@@ -586,7 +673,8 @@ class ShotViewModel(application: Application) : AndroidViewModel(application) {
                 velocityMs = velocityMs,
                 speedKmh = speedKmh,
                 angleDeg = angleDeg,
-                estimatedForceN = estimatedForceN
+                estimatedForceN = estimatedForceN,
+                isNewRecord = isNewRecord
             ),
             measuredRows = measuredRows,
             projectedResult = projectedResult,
@@ -614,5 +702,10 @@ class ShotViewModel(application: Application) : AndroidViewModel(application) {
         }
         val videoTag = getApplication<Application>().getString(R.string.history_video_tag)
         recomputeSimulation(newParams, triggerAnimation = true, saveToHistory = true, label = videoTag)
+    }
+
+    private companion object {
+        const val PREFS_NAME = "shotlab_prefs"
+        const val KEY_GUIDE_SEEN = "guide_seen"
     }
 }

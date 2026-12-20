@@ -1,6 +1,10 @@
 package com.shotlab.app.ui.screens
 
 import android.content.res.Configuration
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,21 +13,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Analytics
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CompareArrows
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Straighten
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -31,6 +40,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -69,10 +80,60 @@ import com.shotlab.app.ui.utils.rememberShotLabHaptics
 import com.shotlab.app.ui.viewmodel.ShotUiState
 import kotlin.math.roundToInt
 
+private data class ShotPreset(
+    @StringRes val labelRes: Int,
+    val params: ShotParameters
+)
+
+private val SimulatorPresets = listOf(
+    ShotPreset(
+        labelRes = R.string.preset_free_kick,
+        params = ShotParameters(
+            initialVelocityMs = 26.0,
+            launchAngleDeg = 22.0,
+            spinRadPerSec = 18.0,
+            contactTimeMs = 12.0,
+            goalDistanceM = 22.0
+        )
+    ),
+    ShotPreset(
+        labelRes = R.string.preset_penalty,
+        params = ShotParameters(
+            initialVelocityMs = 30.0,
+            launchAngleDeg = 12.0,
+            spinRadPerSec = 5.0,
+            contactTimeMs = 11.0,
+            goalDistanceM = 11.0
+        )
+    ),
+    ShotPreset(
+        labelRes = R.string.preset_power_shot,
+        params = ShotParameters(
+            initialVelocityMs = 36.0,
+            launchAngleDeg = 14.0,
+            spinRadPerSec = 2.0,
+            contactTimeMs = 10.0,
+            goalDistanceM = 20.0
+        )
+    ),
+    ShotPreset(
+        labelRes = R.string.preset_long_range,
+        params = ShotParameters(
+            initialVelocityMs = 32.0,
+            launchAngleDeg = 18.0,
+            spinRadPerSec = 10.0,
+            contactTimeMs = 12.0,
+            goalDistanceM = 25.0
+        )
+    )
+)
+
 @Composable
 fun SimulatorScreen(
     uiState: ShotUiState,
+    onNavigateBack: () -> Unit,
     onParametersChange: ((ShotParameters) -> ShotParameters) -> Unit,
+    onPresetSelected: (ShotParameters) -> Unit,
     onSimulateClick: () -> Unit,
     onResetClick: () -> Unit,
     onCompareTopRecordClick: () -> Unit,
@@ -97,7 +158,9 @@ fun SimulatorScreen(
     SimulatorScreenContent(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
+        onNavigateBack = onNavigateBack,
         onParametersChange = onParametersChange,
+        onPresetSelected = onPresetSelected,
         onSimulateClick = onSimulateClick,
         onResetClick = onResetClick,
         onCompareTopRecordClick = onCompareTopRecordClick,
@@ -114,7 +177,9 @@ fun SimulatorScreen(
 private fun SimulatorScreenContent(
     uiState: ShotUiState,
     snackbarHostState: SnackbarHostState,
+    onNavigateBack: () -> Unit,
     onParametersChange: ((ShotParameters) -> ShotParameters) -> Unit,
+    onPresetSelected: (ShotParameters) -> Unit,
     onSimulateClick: () -> Unit,
     onResetClick: () -> Unit,
     onCompareTopRecordClick: () -> Unit,
@@ -126,10 +191,12 @@ private fun SimulatorScreenContent(
 ) {
     val haptics = rememberShotLabHaptics()
     val screenHeightDp = LocalConfiguration.current.screenHeightDp
-    val canvasHeight = (screenHeightDp * 0.37f).coerceIn(220f, 320f).dp
+    val canvasHeight = (screenHeightDp * 0.36f).coerceIn(220f, 310f).dp
     val params = uiState.parameters
     val result = uiState.currentResult
     var showAboutDialog by remember { mutableStateOf(false) }
+    var fineTuneExpanded by remember { mutableStateOf(false) }
+    var activePresetRes by remember { mutableStateOf<Int?>(null) }
 
     if (showAboutDialog) {
         AlertDialog(
@@ -183,22 +250,24 @@ private fun SimulatorScreenContent(
             TopAppBar(
                 title = {
                     Text(
-                        text = stringResource(id = R.string.app_name),
+                        text = stringResource(id = R.string.home_nav_simulator),
                         style = MaterialTheme.typography.titleLarge
                     )
                 },
-                actions = {
+                navigationIcon = {
                     IconButton(
                         onClick = {
                             haptics.buttonClick()
-                            onNavigateToDataAnalysis()
+                            onNavigateBack()
                         }
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Analytics,
-                            contentDescription = stringResource(id = R.string.nav_data_analysis)
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = stringResource(id = R.string.nav_back)
                         )
                     }
+                },
+                actions = {
                     IconButton(
                         onClick = {
                             haptics.buttonClick()
@@ -258,7 +327,7 @@ private fun SimulatorScreenContent(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             TrajectoryCanvas(
                 shotResult = result,
@@ -296,6 +365,27 @@ private fun SimulatorScreenContent(
                 )
             }
 
+            // 1-tap football presets
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                SimulatorPresets.forEach { preset ->
+                    FilterChip(
+                        selected = activePresetRes == preset.labelRes,
+                        onClick = {
+                            haptics.lightTap()
+                            activePresetRes = preset.labelRes
+                            onPresetSelected(preset.params)
+                        },
+                        label = { Text(text = stringResource(id = preset.labelRes)) }
+                    )
+                }
+            }
+
+            // Collapsible "Ajuste fino" card for manual sliders
             ElevatedCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
@@ -303,62 +393,108 @@ private fun SimulatorScreenContent(
                     containerColor = MaterialTheme.colorScheme.surface
                 )
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ParameterSliderRow(
-                        label = stringResource(id = R.string.slider_velocity),
-                        valueText = stringResource(id = R.string.unit_ms, params.initialVelocityMs),
-                        value = params.initialVelocityMs.toFloat(),
-                        valueRange = ShotParameters.MIN_VELOCITY_MS.toFloat()..ShotParameters.MAX_VELOCITY_MS.toFloat(),
-                        haptics = haptics,
-                        onValueChange = { v ->
-                            onParametersChange { it.copy(initialVelocityMs = v.toDouble()) }
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                haptics.lightTap()
+                                fineTuneExpanded = !fineTuneExpanded
+                            }
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Tune,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = stringResource(id = R.string.simulator_fine_tune_title),
+                                style = MaterialTheme.typography.titleMedium
+                            )
                         }
-                    )
-                    ParameterSliderRow(
-                        label = stringResource(id = R.string.slider_angle),
-                        valueText = stringResource(id = R.string.unit_degrees, params.launchAngleDeg),
-                        value = params.launchAngleDeg.toFloat(),
-                        valueRange = ShotParameters.MIN_ANGLE_DEG.toFloat()..ShotParameters.MAX_ANGLE_DEG.toFloat(),
-                        haptics = haptics,
-                        onValueChange = { v ->
-                            onParametersChange { it.copy(launchAngleDeg = v.toDouble()) }
+                        Icon(
+                            imageVector = if (fineTuneExpanded) {
+                                Icons.Rounded.ExpandLess
+                            } else {
+                                Icons.Rounded.ExpandMore
+                            },
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    AnimatedVisibility(visible = fineTuneExpanded) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            HorizontalDivider()
+                            ParameterSliderRow(
+                                label = stringResource(id = R.string.slider_velocity),
+                                valueText = stringResource(id = R.string.unit_ms, params.initialVelocityMs),
+                                value = params.initialVelocityMs.toFloat(),
+                                valueRange = ShotParameters.MIN_VELOCITY_MS.toFloat()..ShotParameters.MAX_VELOCITY_MS.toFloat(),
+                                haptics = haptics,
+                                onValueChange = { v ->
+                                    activePresetRes = null
+                                    onParametersChange { it.copy(initialVelocityMs = v.toDouble()) }
+                                }
+                            )
+                            ParameterSliderRow(
+                                label = stringResource(id = R.string.slider_angle),
+                                valueText = stringResource(id = R.string.unit_degrees, params.launchAngleDeg),
+                                value = params.launchAngleDeg.toFloat(),
+                                valueRange = ShotParameters.MIN_ANGLE_DEG.toFloat()..ShotParameters.MAX_ANGLE_DEG.toFloat(),
+                                haptics = haptics,
+                                onValueChange = { v ->
+                                    activePresetRes = null
+                                    onParametersChange { it.copy(launchAngleDeg = v.toDouble()) }
+                                }
+                            )
+                            ParameterSliderRow(
+                                label = stringResource(id = R.string.slider_magnus),
+                                valueText = stringResource(id = R.string.unit_rads, params.spinRadPerSec),
+                                value = params.spinRadPerSec.toFloat(),
+                                valueRange = ShotParameters.MIN_SPIN_RAD_S.toFloat()..ShotParameters.MAX_SPIN_RAD_S.toFloat(),
+                                haptics = haptics,
+                                onValueChange = { v ->
+                                    activePresetRes = null
+                                    onParametersChange { it.copy(spinRadPerSec = v.toDouble()) }
+                                }
+                            )
+                            ParameterSliderRow(
+                                label = stringResource(id = R.string.slider_contact_time),
+                                valueText = stringResource(id = R.string.unit_milliseconds, params.contactTimeMs),
+                                value = params.contactTimeMs.toFloat(),
+                                valueRange = ShotParameters.MIN_CONTACT_TIME_MS.toFloat()..ShotParameters.MAX_CONTACT_TIME_MS.toFloat(),
+                                haptics = haptics,
+                                onValueChange = { v ->
+                                    activePresetRes = null
+                                    onParametersChange { it.copy(contactTimeMs = v.toDouble()) }
+                                }
+                            )
+                            ParameterSliderRow(
+                                label = stringResource(id = R.string.slider_goal_distance),
+                                valueText = stringResource(id = R.string.unit_meters, params.goalDistanceM),
+                                value = params.goalDistanceM.toFloat(),
+                                valueRange = ShotParameters.MIN_GOAL_DISTANCE_M.toFloat()..ShotParameters.MAX_GOAL_DISTANCE_M.toFloat(),
+                                haptics = haptics,
+                                onValueChange = { v ->
+                                    activePresetRes = null
+                                    onParametersChange { it.copy(goalDistanceM = v.toDouble()) }
+                                }
+                            )
                         }
-                    )
-                    ParameterSliderRow(
-                        label = stringResource(id = R.string.slider_magnus),
-                        valueText = stringResource(id = R.string.unit_rads, params.spinRadPerSec),
-                        value = params.spinRadPerSec.toFloat(),
-                        valueRange = ShotParameters.MIN_SPIN_RAD_S.toFloat()..ShotParameters.MAX_SPIN_RAD_S.toFloat(),
-                        haptics = haptics,
-                        onValueChange = { v ->
-                            onParametersChange { it.copy(spinRadPerSec = v.toDouble()) }
-                        }
-                    )
-                    ParameterSliderRow(
-                        label = stringResource(id = R.string.slider_contact_time),
-                        valueText = stringResource(id = R.string.unit_milliseconds, params.contactTimeMs),
-                        value = params.contactTimeMs.toFloat(),
-                        valueRange = ShotParameters.MIN_CONTACT_TIME_MS.toFloat()..ShotParameters.MAX_CONTACT_TIME_MS.toFloat(),
-                        haptics = haptics,
-                        onValueChange = { v ->
-                            onParametersChange { it.copy(contactTimeMs = v.toDouble()) }
-                        }
-                    )
-                    ParameterSliderRow(
-                        label = stringResource(id = R.string.slider_goal_distance),
-                        valueText = stringResource(id = R.string.unit_meters, params.goalDistanceM),
-                        value = params.goalDistanceM.toFloat(),
-                        valueRange = ShotParameters.MIN_GOAL_DISTANCE_M.toFloat()..ShotParameters.MAX_GOAL_DISTANCE_M.toFloat(),
-                        haptics = haptics,
-                        onValueChange = { v ->
-                            onParametersChange { it.copy(goalDistanceM = v.toDouble()) }
-                        }
-                    )
+                    }
                 }
             }
 
@@ -390,6 +526,7 @@ private fun SimulatorScreenContent(
                 OutlinedButton(
                     onClick = {
                         haptics.buttonClick()
+                        activePresetRes = null
                         onResetClick()
                     },
                     modifier = Modifier.weight(1f),
@@ -432,20 +569,21 @@ private fun SimulatorScreenContent(
                 }
             }
 
-            FilledTonalButton(
+            // Discreet advanced link to charts/table/CSV
+            TextButton(
                 onClick = {
                     haptics.buttonClick()
                     onNavigateToDataAnalysis()
                 },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp)
+                modifier = Modifier.align(Alignment.CenterHorizontally)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Analytics,
-                    contentDescription = null
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
                 )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(text = stringResource(id = R.string.nav_data_analysis))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(text = stringResource(id = R.string.result_btn_advanced_data))
             }
         }
     }
@@ -518,7 +656,9 @@ private fun SimulatorScreenPreview() {
         SimulatorScreenContent(
             uiState = sampleState,
             snackbarHostState = remember { SnackbarHostState() },
+            onNavigateBack = {},
             onParametersChange = {},
+            onPresetSelected = {},
             onSimulateClick = {},
             onResetClick = {},
             onCompareTopRecordClick = {},
